@@ -1,0 +1,983 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>GiftZone — Cartes Cadeaux Numériques</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --bg:#08090E;
+  --surface:#111219;
+  --surface2:#181A24;
+  --border:rgba(255,255,255,0.07);
+  --accent:#7C3AFF;
+  --accent2:#FF6B35;
+  --accent3:#00D4AA;
+  --gold:#F5C842;
+  --text:#F0F0F8;
+  --muted:#7B7D8E;
+  --radius:14px;
+  --radius-sm:8px;
+}
+html{scroll-behavior:smooth}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);overflow-x:hidden;min-height:100vh}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:6px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--accent);border-radius:3px}
+
+/* NAV */
+nav{
+  position:fixed;top:0;left:0;right:0;z-index:200;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 2.5rem;height:66px;
+  background:rgba(8,9,14,0.85);backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+}
+.logo{font-family:'Syne',sans-serif;font-size:1.4rem;font-weight:800;letter-spacing:-0.02em;color:var(--text);text-decoration:none;display:flex;align-items:center;gap:0.5rem}
+.logo-dot{width:8px;height:8px;background:var(--accent);border-radius:50%;display:inline-block}
+.nav-links{display:flex;gap:2rem;list-style:none}
+.nav-links a{font-size:0.85rem;font-weight:500;color:var(--muted);text-decoration:none;transition:color 0.2s}
+.nav-links a:hover{color:var(--text)}
+.nav-right{display:flex;align-items:center;gap:1rem}
+.search-bar{
+  display:flex;align-items:center;gap:0.5rem;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:100px;padding:0.4rem 1rem;
+  font-size:0.82rem;color:var(--muted);cursor:pointer;transition:border-color 0.2s;
+}
+.search-bar:hover{border-color:rgba(124,58,255,0.4)}
+.search-bar svg{width:14px;height:14px;stroke:var(--muted);fill:none;stroke-width:2}
+.btn-nav{
+  background:var(--accent);color:#fff;border:none;
+  padding:0.5rem 1.2rem;border-radius:100px;font-family:'DM Sans',sans-serif;
+  font-size:0.82rem;font-weight:500;cursor:pointer;transition:all 0.2s;
+}
+.btn-nav:hover{background:#6927e8;transform:translateY(-1px)}
+.cart-wrap{position:relative;cursor:pointer}
+.cart-wrap svg{width:22px;height:22px;stroke:var(--text);fill:none;stroke-width:1.8}
+.badge{
+  position:absolute;top:-5px;right:-5px;
+  background:var(--accent2);color:#fff;font-size:0.55rem;font-weight:700;
+  border-radius:50%;width:16px;height:16px;display:flex;align-items:center;justify-content:center;
+}
+
+/* HERO */
+.hero{
+  min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:7rem 2rem 4rem;position:relative;overflow:hidden;
+}
+.hero-bg{
+  position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 900px 500px at 50% 10%,rgba(124,58,255,0.18) 0%,transparent 70%),
+    radial-gradient(ellipse 600px 400px at 80% 80%,rgba(255,107,53,0.1) 0%,transparent 60%),
+    radial-gradient(ellipse 500px 300px at 20% 60%,rgba(0,212,170,0.07) 0%,transparent 60%);
+  pointer-events:none;
+}
+.hero-badge{
+  display:inline-flex;align-items:center;gap:0.5rem;
+  background:rgba(124,58,255,0.12);border:1px solid rgba(124,58,255,0.3);
+  border-radius:100px;padding:0.35rem 1rem;
+  font-size:0.75rem;font-weight:500;color:#b89bff;
+  margin-bottom:1.8rem;animation:fadeUp 0.6s ease both;
+}
+.badge-dot{width:6px;height:6px;background:#7C3AFF;border-radius:50%;animation:pulse 2s infinite}
+@keyframes pulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:0.5;transform:scale(1.4)}}
+.hero-title{
+  font-family:'Syne',sans-serif;font-size:clamp(2.8rem,6vw,5.5rem);
+  font-weight:800;line-height:1.05;letter-spacing:-0.03em;
+  margin-bottom:1.5rem;
+  animation:fadeUp 0.6s ease both 0.1s;
+}
+.hero-title .grad{
+  background:linear-gradient(135deg,#7C3AFF 0%,#FF6B35 50%,#F5C842 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.hero-sub{
+  font-size:1.1rem;font-weight:300;color:var(--muted);max-width:540px;
+  line-height:1.7;margin-bottom:2.5rem;
+  animation:fadeUp 0.6s ease both 0.2s;
+}
+.hero-ctas{
+  display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;
+  animation:fadeUp 0.6s ease both 0.3s;margin-bottom:3rem;
+}
+.btn-primary{
+  background:var(--accent);color:#fff;border:none;
+  padding:0.9rem 2rem;border-radius:100px;font-family:'DM Sans',sans-serif;
+  font-size:0.9rem;font-weight:500;cursor:pointer;transition:all 0.25s;
+  display:inline-flex;align-items:center;gap:0.5rem;text-decoration:none;
+}
+.btn-primary:hover{background:#6927e8;transform:translateY(-2px);box-shadow:0 12px 40px rgba(124,58,255,0.4)}
+.btn-ghost{
+  background:transparent;color:var(--text);border:1px solid var(--border);
+  padding:0.9rem 2rem;border-radius:100px;font-family:'DM Sans',sans-serif;
+  font-size:0.9rem;font-weight:500;cursor:pointer;transition:all 0.25s;text-decoration:none;
+  display:inline-flex;align-items:center;gap:0.5rem;
+}
+.btn-ghost:hover{border-color:rgba(255,255,255,0.2);background:var(--surface)}
+
+/* FLOATING CARDS HERO */
+.hero-cards-preview{
+  display:flex;gap:1rem;justify-content:center;flex-wrap:wrap;
+  animation:fadeUp 0.7s ease both 0.4s;
+}
+.mini-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);
+  padding:0.6rem 1rem;display:flex;align-items:center;gap:0.6rem;
+  font-size:0.8rem;font-weight:500;transition:all 0.2s;cursor:pointer;
+}
+.mini-card:hover{border-color:rgba(124,58,255,0.4);transform:translateY(-2px)}
+.mini-card .ico{font-size:1.1rem}
+
+/* TRUST BAR */
+.trust-bar{
+  background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border);
+  padding:1.2rem 2.5rem;display:flex;align-items:center;justify-content:center;gap:3rem;flex-wrap:wrap;
+}
+.trust-item{display:flex;align-items:center;gap:0.6rem;font-size:0.82rem;font-weight:500;color:var(--muted)}
+.trust-item svg{width:16px;height:16px;stroke:var(--accent3);fill:none;stroke-width:2}
+
+/* CATEGORIES */
+.section{padding:5rem 2.5rem;max-width:1280px;margin:0 auto}
+.section-label{
+  font-size:0.72rem;font-weight:600;letter-spacing:0.15em;text-transform:uppercase;
+  color:var(--accent);margin-bottom:0.6rem;
+}
+.section-title{
+  font-family:'Syne',sans-serif;font-size:clamp(1.8rem,3vw,2.5rem);
+  font-weight:700;letter-spacing:-0.02em;margin-bottom:0.6rem;
+}
+.section-sub{font-size:0.95rem;color:var(--muted);margin-bottom:2.5rem}
+
+.categories-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:1rem}
+.cat-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:1.5rem 1rem;text-align:center;cursor:pointer;transition:all 0.25s;
+  text-decoration:none;color:var(--text);
+}
+.cat-card:hover{border-color:rgba(124,58,255,0.5);background:var(--surface2);transform:translateY(-3px)}
+.cat-icon{font-size:2rem;margin-bottom:0.8rem;display:block}
+.cat-name{font-size:0.85rem;font-weight:600;margin-bottom:0.2rem}
+.cat-count{font-size:0.75rem;color:var(--muted)}
+
+/* PRODUCTS GRID */
+.products-header{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:2rem;flex-wrap:gap}
+.filter-tabs{display:flex;gap:0.5rem;flex-wrap:wrap;margin-bottom:2rem}
+.tab{
+  padding:0.45rem 1.1rem;border-radius:100px;font-size:0.8rem;font-weight:500;
+  cursor:pointer;transition:all 0.2s;border:1px solid var(--border);background:transparent;
+  color:var(--muted);font-family:'DM Sans',sans-serif;
+}
+.tab.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.tab:hover:not(.active){border-color:rgba(124,58,255,0.4);color:var(--text)}
+
+.products-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:1.2rem}
+
+.product-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  overflow:hidden;cursor:pointer;transition:all 0.3s;position:relative;
+}
+.product-card:hover{border-color:rgba(124,58,255,0.4);transform:translateY(-4px);box-shadow:0 20px 60px rgba(0,0,0,0.4)}
+.product-card:hover .card-overlay{opacity:1}
+
+.card-img{
+  height:160px;display:flex;align-items:center;justify-content:center;
+  font-size:3.5rem;position:relative;overflow:hidden;
+}
+.card-overlay{
+  position:absolute;inset:0;background:rgba(124,58,255,0.15);
+  display:flex;align-items:center;justify-content:center;
+  opacity:0;transition:opacity 0.3s;
+}
+.overlay-btn{
+  background:var(--accent);color:#fff;border:none;
+  padding:0.6rem 1.4rem;border-radius:100px;font-size:0.8rem;font-weight:600;
+  cursor:pointer;font-family:'DM Sans',sans-serif;transform:translateY(10px);
+  transition:transform 0.3s;
+}
+.product-card:hover .overlay-btn{transform:translateY(0)}
+
+.card-badge{
+  position:absolute;top:10px;left:10px;
+  padding:0.25rem 0.7rem;border-radius:100px;font-size:0.68rem;font-weight:700;letter-spacing:0.05em;
+}
+.badge-hot{background:rgba(255,107,53,0.2);color:#FF6B35;border:1px solid rgba(255,107,53,0.3)}
+.badge-new{background:rgba(0,212,170,0.15);color:#00D4AA;border:1px solid rgba(0,212,170,0.3)}
+.badge-pop{background:rgba(245,200,66,0.15);color:#F5C842;border:1px solid rgba(245,200,66,0.3)}
+
+.card-body{padding:1.1rem}
+.card-brand{font-size:0.7rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.3rem}
+.card-name{font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;margin-bottom:0.5rem}
+.card-desc{font-size:0.8rem;color:var(--muted);line-height:1.5;margin-bottom:1rem}
+.card-footer{display:flex;align-items:center;justify-content:space-between}
+.card-prices{display:flex;flex-direction:column}
+.price-label{font-size:0.68rem;color:var(--muted)}
+.price-range{font-family:'Syne',sans-serif;font-size:1.05rem;font-weight:700;color:var(--text)}
+.price-range span{color:var(--accent);font-size:0.8rem;font-weight:400}
+.add-btn{
+  width:36px;height:36px;border-radius:50%;background:var(--accent);border:none;
+  color:#fff;font-size:1.2rem;cursor:pointer;display:flex;align-items:center;justify-content:center;
+  transition:all 0.2s;flex-shrink:0;
+}
+.add-btn:hover{background:#6927e8;transform:scale(1.1)}
+
+.card-amounts{display:flex;gap:0.4rem;flex-wrap:wrap;margin-bottom:0.8rem}
+.amount-tag{
+  padding:0.25rem 0.6rem;border-radius:var(--radius-sm);font-size:0.72rem;font-weight:500;
+  background:var(--surface2);border:1px solid var(--border);color:var(--muted);cursor:pointer;transition:all 0.15s;
+}
+.amount-tag:hover,.amount-tag.selected{background:rgba(124,58,255,0.15);border-color:var(--accent);color:var(--accent)}
+
+/* PLATFORM COLORS */
+.amazon-bg{background:linear-gradient(135deg,#FF9900 0%,#FF6600 100%)}
+.netflix-bg{background:linear-gradient(135deg,#E50914 0%,#B00000 100%)}
+.psn-bg{background:linear-gradient(135deg,#003087 0%,#0070CC 100%)}
+.xbox-bg{background:linear-gradient(135deg,#107C10 0%,#52B043 100%)}
+.steam-bg{background:linear-gradient(135deg,#1B2838 0%,#2A475E 100%)}
+.google-bg{background:linear-gradient(135deg,#4285F4 0%,#0F9D58 50%,#F4B400 100%)}
+.itunes-bg{background:linear-gradient(135deg,#FC3C44 0%,#FA233B 100%)}
+.spotify-bg{background:linear-gradient(135deg,#1DB954 0%,#157A36 100%)}
+.roblox-bg{background:linear-gradient(135deg,#E8232A 0%,#C4000A 100%)}
+.nintendo-bg{background:linear-gradient(135deg,#E60012 0%,#c9000f 100%)}
+.uber-bg{background:linear-gradient(135deg,#000000 0%,#333 100%)}
+.zalando-bg{background:linear-gradient(135deg,#FF6900 0%,#CC5500 100%)}
+
+/* HOW IT WORKS */
+.how-section{
+  background:var(--surface);border-top:1px solid var(--border);border-bottom:1px solid var(--border);
+  padding:5rem 2.5rem;
+}
+.how-inner{max-width:1280px;margin:0 auto}
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:2rem;margin-top:3rem}
+.step{text-align:center;padding:2rem}
+.step-num{
+  width:52px;height:52px;border-radius:50%;
+  background:rgba(124,58,255,0.12);border:1px solid rgba(124,58,255,0.3);
+  font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:800;color:var(--accent);
+  display:flex;align-items:center;justify-content:center;margin:0 auto 1.2rem;
+}
+.step-title{font-family:'Syne',sans-serif;font-size:1rem;font-weight:700;margin-bottom:0.6rem}
+.step-desc{font-size:0.85rem;color:var(--muted);line-height:1.6}
+
+/* PROMO BANNER */
+.promo-banner{
+  margin:2rem auto;max-width:1280px;padding:0 2.5rem;
+}
+.promo-inner{
+  background:linear-gradient(135deg,rgba(124,58,255,0.15) 0%,rgba(255,107,53,0.1) 100%);
+  border:1px solid rgba(124,58,255,0.25);border-radius:var(--radius);
+  padding:2.5rem;display:flex;align-items:center;justify-content:space-between;gap:2rem;flex-wrap:wrap;
+}
+.promo-text .label{font-size:0.72rem;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:0.12em;margin-bottom:0.5rem}
+.promo-text h3{font-family:'Syne',sans-serif;font-size:1.6rem;font-weight:800;margin-bottom:0.4rem}
+.promo-text p{font-size:0.9rem;color:var(--muted)}
+.promo-code{
+  background:var(--surface);border:1px dashed rgba(124,58,255,0.4);border-radius:var(--radius-sm);
+  padding:1rem 1.5rem;text-align:center;flex-shrink:0;
+}
+.code-label{font-size:0.72rem;color:var(--muted);margin-bottom:0.3rem}
+.code-value{font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;color:var(--accent);letter-spacing:0.1em}
+.code-save{font-size:0.72rem;color:var(--accent3);margin-top:0.3rem}
+
+/* REVIEWS */
+.reviews-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:1rem}
+.review-card{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:1.5rem;
+}
+.review-stars{color:#F5C842;font-size:0.85rem;margin-bottom:0.8rem;letter-spacing:0.1em}
+.review-text{font-size:0.88rem;line-height:1.65;color:var(--muted);margin-bottom:1rem}
+.review-author{display:flex;align-items:center;gap:0.7rem}
+.author-avatar{
+  width:34px;height:34px;border-radius:50%;font-size:0.8rem;font-weight:700;
+  display:flex;align-items:center;justify-content:center;flex-shrink:0;
+}
+.author-name{font-size:0.82rem;font-weight:600}
+.author-date{font-size:0.72rem;color:var(--muted)}
+
+/* FAQ */
+.faq-list{display:flex;flex-direction:column;gap:0.8rem;max-width:720px}
+.faq-item{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden}
+.faq-q{
+  padding:1.1rem 1.3rem;display:flex;align-items:center;justify-content:space-between;
+  font-weight:500;font-size:0.92rem;cursor:pointer;transition:background 0.2s;
+  list-style:none;
+}
+.faq-q:hover{background:var(--surface2)}
+.faq-q::after{content:'﹢';color:var(--accent);font-size:1.2rem;flex-shrink:0}
+.faq-item.open .faq-q::after{content:'﹣'}
+.faq-a{
+  padding:0 1.3rem 1.1rem;font-size:0.87rem;color:var(--muted);line-height:1.7;
+  display:none;
+}
+.faq-item.open .faq-a{display:block}
+
+/* FOOTER */
+footer{
+  background:var(--surface);border-top:1px solid var(--border);
+  padding:3rem 2.5rem 1.5rem;
+}
+.footer-grid{display:grid;grid-template-columns:2fr 1fr 1fr 1fr;gap:2rem;max-width:1280px;margin:0 auto 2.5rem;flex-wrap:wrap}
+.footer-brand .logo{margin-bottom:1rem;display:inline-flex}
+.footer-brand p{font-size:0.85rem;color:var(--muted);line-height:1.65;max-width:260px;margin-bottom:1.2rem}
+.footer-social{display:flex;gap:0.6rem}
+.social-btn{
+  width:34px;height:34px;border-radius:50%;border:1px solid var(--border);background:transparent;
+  color:var(--muted);cursor:pointer;display:flex;align-items:center;justify-content:center;
+  font-size:0.75rem;transition:all 0.2s;
+}
+.social-btn:hover{border-color:var(--accent);color:var(--accent)}
+.footer-col h4{font-size:0.78rem;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--text);margin-bottom:1.2rem}
+.footer-col ul{list-style:none;display:flex;flex-direction:column;gap:0.7rem}
+.footer-col a{font-size:0.85rem;color:var(--muted);text-decoration:none;transition:color 0.2s}
+.footer-col a:hover{color:var(--text)}
+.footer-bottom{
+  max-width:1280px;margin:0 auto;padding-top:1.5rem;
+  border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;
+  font-size:0.78rem;color:var(--muted);flex-wrap:wrap;gap:0.5rem;
+}
+.payment-icons{display:flex;gap:0.5rem;align-items:center}
+.pay-badge{
+  background:var(--surface2);border:1px solid var(--border);border-radius:4px;
+  padding:0.2rem 0.5rem;font-size:0.7rem;font-weight:600;color:var(--muted);
+}
+
+/* MODAL */
+.modal-backdrop{
+  position:fixed;inset:0;z-index:500;background:rgba(0,0,0,0.8);backdrop-filter:blur(8px);
+  display:none;align-items:center;justify-content:center;padding:1rem;
+}
+.modal-backdrop.open{display:flex}
+.modal{
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);
+  padding:2rem;max-width:480px;width:100%;position:relative;max-height:90vh;overflow-y:auto;
+  animation:modalIn 0.3s ease;
+}
+@keyframes modalIn{from{opacity:0;transform:scale(0.95) translateY(10px)}to{opacity:1;transform:scale(1) translateY(0)}}
+.modal-close{
+  position:absolute;top:1rem;right:1rem;width:30px;height:30px;border-radius:50%;
+  background:var(--surface2);border:none;color:var(--muted);cursor:pointer;font-size:1rem;
+  display:flex;align-items:center;justify-content:center;transition:all 0.2s;
+}
+.modal-close:hover{background:var(--border);color:var(--text)}
+.modal-product-header{display:flex;align-items:center;gap:1rem;margin-bottom:1.5rem}
+.modal-icon{width:60px;height:60px;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;font-size:2rem;flex-shrink:0}
+.modal-title{font-family:'Syne',sans-serif;font-size:1.3rem;font-weight:800}
+.modal-brand{font-size:0.8rem;color:var(--muted)}
+.modal-section-label{font-size:0.75rem;font-weight:600;color:var(--muted);text-transform:uppercase;letter-spacing:0.1em;margin-bottom:0.7rem}
+.modal-amounts{display:flex;gap:0.6rem;flex-wrap:wrap;margin-bottom:1.5rem}
+.modal-amount-btn{
+  padding:0.5rem 1rem;border-radius:var(--radius-sm);font-size:0.9rem;font-weight:600;
+  background:var(--surface2);border:1px solid var(--border);color:var(--text);cursor:pointer;transition:all 0.2s;font-family:'DM Sans',sans-serif;
+}
+.modal-amount-btn:hover,.modal-amount-btn.selected{background:rgba(124,58,255,0.15);border-color:var(--accent);color:var(--accent)}
+.modal-qty{display:flex;align-items:center;gap:0.8rem;margin-bottom:1.5rem}
+.qty-btn{
+  width:34px;height:34px;border-radius:50%;background:var(--surface2);border:1px solid var(--border);
+  color:var(--text);font-size:1rem;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:all 0.2s;
+}
+.qty-btn:hover{border-color:var(--accent);color:var(--accent)}
+.qty-num{font-family:'Syne',sans-serif;font-size:1.2rem;font-weight:700;min-width:30px;text-align:center}
+.modal-total{
+  background:rgba(124,58,255,0.08);border:1px solid rgba(124,58,255,0.2);border-radius:var(--radius-sm);
+  padding:1rem;display:flex;align-items:center;justify-content:space-between;margin-bottom:1.2rem;
+}
+.modal-total-label{font-size:0.85rem;color:var(--muted)}
+.modal-total-price{font-family:'Syne',sans-serif;font-size:1.5rem;font-weight:800;color:var(--accent)}
+.modal-cta{width:100%;padding:1rem;background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:1rem;font-weight:600;cursor:pointer;transition:all 0.2s}
+.modal-cta:hover{background:#6927e8;transform:translateY(-1px);box-shadow:0 8px 30px rgba(124,58,255,0.4)}
+.modal-note{font-size:0.75rem;color:var(--muted);text-align:center;margin-top:0.8rem}
+
+/* TOAST */
+.toast{
+  position:fixed;bottom:2rem;right:2rem;z-index:999;
+  background:var(--surface);border:1px solid rgba(0,212,170,0.4);border-radius:var(--radius-sm);
+  padding:0.9rem 1.4rem;display:flex;align-items:center;gap:0.7rem;
+  font-size:0.88rem;font-weight:500;
+  transform:translateX(200%);transition:transform 0.35s cubic-bezier(0.34,1.56,0.64,1);
+  max-width:320px;
+}
+.toast.show{transform:translateX(0)}
+.toast-icon{color:var(--accent3);font-size:1.1rem}
+
+/* ANIMATIONS */
+@keyframes fadeUp{from{opacity:0;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+
+/* CART DRAWER */
+.cart-drawer{
+  position:fixed;top:0;right:-420px;width:420px;height:100vh;z-index:300;
+  background:var(--surface);border-left:1px solid var(--border);
+  display:flex;flex-direction:column;transition:right 0.35s cubic-bezier(0.4,0,0.2,1);
+  overflow:hidden;
+}
+.cart-drawer.open{right:0}
+.cart-header{
+  padding:1.5rem;border-bottom:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;flex-shrink:0;
+}
+.cart-header h3{font-family:'Syne',sans-serif;font-weight:700;font-size:1.1rem}
+.cart-close{width:30px;height:30px;border-radius:50%;background:var(--surface2);border:none;color:var(--muted);cursor:pointer;font-size:1rem;display:flex;align-items:center;justify-content:center}
+.cart-items{flex:1;overflow-y:auto;padding:1rem 1.5rem}
+.cart-empty{display:flex;flex-direction:column;align-items:center;justify-content:center;height:100%;color:var(--muted);text-align:center;gap:1rem}
+.cart-empty-icon{font-size:3rem}
+.cart-item{
+  display:flex;align-items:center;gap:1rem;padding:0.9rem 0;
+  border-bottom:1px solid var(--border);
+}
+.ci-icon{width:44px;height:44px;border-radius:var(--radius-sm);display:flex;align-items:center;justify-content:center;font-size:1.4rem;flex-shrink:0}
+.ci-info{flex:1}
+.ci-name{font-size:0.88rem;font-weight:600;margin-bottom:0.1rem}
+.ci-detail{font-size:0.75rem;color:var(--muted)}
+.ci-price{font-family:'Syne',sans-serif;font-size:0.95rem;font-weight:700;color:var(--accent);margin-right:0.5rem}
+.ci-remove{background:none;border:none;color:var(--muted);cursor:pointer;font-size:1rem;transition:color 0.2s}
+.ci-remove:hover{color:#E24B4A}
+.cart-footer{padding:1.5rem;border-top:1px solid var(--border);flex-shrink:0}
+.cart-subtotal{display:flex;justify-content:space-between;font-size:0.9rem;margin-bottom:0.5rem}
+.cart-subtotal .label{color:var(--muted)}
+.cart-subtotal .val{font-family:'Syne',sans-serif;font-weight:700}
+.cart-checkout{
+  width:100%;padding:1rem;background:var(--accent);color:#fff;border:none;
+  border-radius:var(--radius-sm);font-family:'DM Sans',sans-serif;font-size:0.95rem;font-weight:600;
+  cursor:pointer;transition:all 0.2s;margin-top:1rem;
+}
+.cart-checkout:hover{background:#6927e8}
+
+/* OVERLAY */
+.overlay-bg{position:fixed;inset:0;z-index:250;background:rgba(0,0,0,0.5);display:none}
+.overlay-bg.show{display:block}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  nav{padding:0 1.2rem}
+  .nav-links{display:none}
+  .hero-title{font-size:2.2rem}
+  .footer-grid{grid-template-columns:1fr 1fr}
+  .cart-drawer{width:100%;right:-100%}
+}
+@media(max-width:600px){
+  .hero{padding:5rem 1.2rem 3rem}
+  .section{padding:3rem 1.2rem}
+  .products-grid{grid-template-columns:1fr}
+  .footer-grid{grid-template-columns:1fr}
+  .promo-inner{flex-direction:column;text-align:center}
+}
+</style>
+</head>
+<body>
+
+<!-- OVERLAY -->
+<div class="overlay-bg" id="overlayBg" onclick="closeCart()"></div>
+
+<!-- NAV -->
+<nav>
+  <a href="#" class="logo"><span class="logo-dot"></span>Gift<span style="color:var(--accent)">Zone</span></a>
+  <ul class="nav-links">
+    <li><a href="#catalogue">Catalogue</a></li>
+    <li><a href="#categories">Catégories</a></li>
+    <li><a href="#how">Comment ça marche</a></li>
+    <li><a href="#avis">Avis</a></li>
+    <li><a href="#faq">FAQ</a></li>
+  </ul>
+  <div class="nav-right">
+    <div class="search-bar">
+      <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+      Rechercher…
+    </div>
+    <div class="cart-wrap" onclick="openCart()">
+      <svg viewBox="0 0 24 24"><path d="M6 2L3 6v14a2 2 0 002 2h14a2 2 0 002-2V6l-3-4z"/><line x1="3" y1="6" x2="21" y2="6"/><path d="M16 10a4 4 0 01-8 0"/></svg>
+      <span class="badge" id="cartBadge">0</span>
+    </div>
+    <button class="btn-nav" onclick="document.getElementById('catalogue').scrollIntoView({behavior:'smooth'})">Commander</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-badge"><span class="badge-dot"></span> Livraison instantanée par email</div>
+  <h1 class="hero-title">La <span class="grad">meilleure boutique</span><br>de cartes cadeaux</h1>
+  <p class="hero-sub">Achetez vos cartes cadeaux numériques en quelques secondes. Amazon, Netflix, PlayStation, Xbox et plus encore — livrées instantanément dans votre boîte mail.</p>
+  <div class="hero-ctas">
+    <a href="#catalogue" class="btn-primary">
+      <svg style="width:16px;height:16px;stroke:#fff;fill:none;stroke-width:2" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 12l2 2 4-4"/></svg>
+      Voir le catalogue
+    </a>
+    <a href="#how" class="btn-ghost">Comment ça marche →</a>
+  </div>
+  <div class="hero-cards-preview">
+    <div class="mini-card"><span class="ico">🛒</span> Amazon</div>
+    <div class="mini-card"><span class="ico">🎬</span> Netflix</div>
+    <div class="mini-card"><span class="ico">🎮</span> PlayStation</div>
+    <div class="mini-card"><span class="ico">🟩</span> Xbox</div>
+    <div class="mini-card"><span class="ico">🎵</span> Spotify</div>
+    <div class="mini-card"><span class="ico">🍎</span> iTunes</div>
+    <div class="mini-card"><span class="ico">🎲</span> Roblox</div>
+    <div class="mini-card"><span class="ico">+40</span> autres…</div>
+  </div>
+</section>
+
+<!-- TRUST BAR -->
+<div class="trust-bar">
+  <div class="trust-item">
+    <svg viewBox="0 0 24 24"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+    100% Authentique & Officiel
+  </div>
+  <div class="trust-item">
+    <svg viewBox="0 0 24 24"><path d="M13 2L3 14h9l-1 8 10-12h-9l1-8z"/></svg>
+    Livraison en moins de 5 min
+  </div>
+  <div class="trust-item">
+    <svg viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>
+    Paiement 100% Sécurisé
+  </div>
+  <div class="trust-item">
+    <svg viewBox="0 0 24 24"><path d="M20.84 4.61a5.5 5.5 0 00-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 00-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 000-7.78z"/></svg>
+    +50 000 clients satisfaits
+  </div>
+  <div class="trust-item">
+    <svg viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 01-2 2H5a2 2 0 01-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+    Support 24h/7j
+  </div>
+</div>
+
+<!-- PROMO -->
+<div class="promo-banner">
+  <div class="promo-inner">
+    <div class="promo-text">
+      <div class="label">🎉 Offre spéciale bienvenue</div>
+      <h3>-10% sur votre première commande</h3>
+      <p>Utilisez le code ci-contre à la caisse. Offre valable sur toutes les cartes cadeaux.</p>
+    </div>
+    <div class="promo-code">
+      <div class="code-label">Votre code promo</div>
+      <div class="code-value">GIFT10</div>
+      <div class="code-save">✨ Économisez jusqu'à 20€</div>
+    </div>
+  </div>
+</div>
+
+<!-- CATEGORIES -->
+<section class="section" id="categories">
+  <div class="section-label">Parcourir par catégorie</div>
+  <h2 class="section-title">Toutes les plateformes</h2>
+  <p class="section-sub">Plus de 40 marques disponibles, toujours en stock.</p>
+  <div class="categories-grid">
+    <a class="cat-card" href="#" onclick="filterProducts('streaming')"><span class="cat-icon">🎬</span><div class="cat-name">Streaming</div><div class="cat-count">8 cartes</div></a>
+    <a class="cat-card" href="#" onclick="filterProducts('gaming')"><span class="cat-icon">🎮</span><div class="cat-name">Gaming</div><div class="cat-count">14 cartes</div></a>
+    <a class="cat-card" href="#" onclick="filterProducts('shopping')"><span class="cat-icon">🛒</span><div class="cat-name">Shopping</div><div class="cat-count">10 cartes</div></a>
+    <a class="cat-card" href="#" onclick="filterProducts('musique')"><span class="cat-icon">🎵</span><div class="cat-name">Musique</div><div class="cat-count">6 cartes</div></a>
+    <a class="cat-card" href="#" onclick="filterProducts('mobile')"><span class="cat-icon">📱</span><div class="cat-name">Mobile</div><div class="cat-count">8 cartes</div></a>
+    <a class="cat-card" href="#" onclick="filterProducts('transport')"><span class="cat-icon">🚗</span><div class="cat-name">Transport</div><div class="cat-count">4 cartes</div></a>
+    <a class="cat-card" href="#" onclick="filterProducts('mode')"><span class="cat-icon">👗</span><div class="cat-name">Mode</div><div class="cat-count">5 cartes</div></a>
+    <a class="cat-card" href="#" onclick="filterProducts('all')"><span class="cat-icon">✨</span><div class="cat-name">Tout voir</div><div class="cat-count">55+ cartes</div></a>
+  </div>
+</section>
+
+<!-- PRODUCTS -->
+<section class="section" id="catalogue">
+  <div class="products-header">
+    <div>
+      <div class="section-label">Catalogue</div>
+      <h2 class="section-title">Cartes cadeaux populaires</h2>
+    </div>
+  </div>
+  <div class="filter-tabs">
+    <button class="tab active" onclick="setTab(this,'all')">Tous</button>
+    <button class="tab" onclick="setTab(this,'streaming')">🎬 Streaming</button>
+    <button class="tab" onclick="setTab(this,'gaming')">🎮 Gaming</button>
+    <button class="tab" onclick="setTab(this,'shopping')">🛒 Shopping</button>
+    <button class="tab" onclick="setTab(this,'musique')">🎵 Musique</button>
+    <button class="tab" onclick="setTab(this,'mobile')">📱 Mobile</button>
+  </div>
+  <div class="products-grid" id="productsGrid"></div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-section" id="how">
+  <div class="how-inner">
+    <div style="text-align:center">
+      <div class="section-label">Simple & rapide</div>
+      <h2 class="section-title">Comment ça marche ?</h2>
+      <p class="section-sub">Recevez votre carte cadeau en moins de 5 minutes.</p>
+    </div>
+    <div class="steps">
+      <div class="step">
+        <div class="step-num">1</div>
+        <div class="step-title">Choisissez votre carte</div>
+        <p class="step-desc">Parcourez notre catalogue de +40 marques. Sélectionnez la plateforme et le montant qui vous convient.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">2</div>
+        <div class="step-title">Payez en sécurité</div>
+        <p class="step-desc">Carte bancaire, PayPal, virement — tous vos moyens de paiement préférés sont acceptés avec chiffrement SSL.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">3</div>
+        <div class="step-title">Recevez par email</div>
+        <p class="step-desc">Votre code cadeau vous est envoyé instantanément par email. Disponible 24h/24, 7j/7, même les jours fériés.</p>
+      </div>
+      <div class="step">
+        <div class="step-num">4</div>
+        <div class="step-title">Utilisez ou offrez</div>
+        <p class="step-desc">Saisissez le code sur la plateforme, ou transférez-le par email à la personne de votre choix en quelques secondes.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- AVIS -->
+<section class="section" id="avis">
+  <div class="section-label">Ils nous font confiance</div>
+  <h2 class="section-title">Avis vérifiés</h2>
+  <p class="section-sub" style="margin-bottom:0.5rem">Note moyenne : <strong style="color:var(--gold)">4.9/5</strong> sur 12 000+ avis</p>
+  <p style="font-size:0.75rem;color:var(--muted);margin-bottom:2rem">★★★★★ 94% des clients recommandent GiftZone</p>
+  <div class="reviews-grid">
+    <div class="review-card">
+      <div class="review-stars">★★★★★</div>
+      <p class="review-text">"Commande passée à 23h, code reçu en moins de 2 minutes. Netflix rechargé direct, nickel ! Je recommande à 100%."</p>
+      <div class="review-author">
+        <div class="author-avatar" style="background:rgba(124,58,255,0.15);color:var(--accent)">KA</div>
+        <div><div class="author-name">Karim A.</div><div class="author-date">il y a 2 jours · Casablanca</div></div>
+      </div>
+    </div>
+    <div class="review-card">
+      <div class="review-stars">★★★★★</div>
+      <p class="review-text">"J'ai offert une carte Amazon à ma mère pour son anniversaire. Livraison instantanée, code valide dès le premier essai. Parfait !"</p>
+      <div class="review-author">
+        <div class="author-avatar" style="background:rgba(0,212,170,0.12);color:var(--accent3)">SB</div>
+        <div><div class="author-name">Sara B.</div><div class="author-date">il y a 5 jours · Rabat</div></div>
+      </div>
+    </div>
+    <div class="review-card">
+      <div class="review-stars">★★★★★</div>
+      <p class="review-text">"Prix compétitifs et service client réactif. J'avais eu un souci avec un code, résolu en 10 minutes par le chat. Bravo !"</p>
+      <div class="review-author">
+        <div class="author-avatar" style="background:rgba(255,107,53,0.12);color:var(--accent2)">YM</div>
+        <div><div class="author-name">Youssef M.</div><div class="author-date">il y a 1 semaine · Marrakech</div></div>
+      </div>
+    </div>
+    <div class="review-card">
+      <div class="review-stars">★★★★☆</div>
+      <p class="review-text">"Super site, interface claire et facile à utiliser. Livraison rapide, code PlayStation reçu instantanément. Je reviendrai !"</p>
+      <div class="review-author">
+        <div class="author-avatar" style="background:rgba(245,200,66,0.12);color:var(--gold)">FZ</div>
+        <div><div class="author-name">Fatima Z.</div><div class="author-date">il y a 2 semaines · Agadir</div></div>
+      </div>
+    </div>
+    <div class="review-card">
+      <div class="review-stars">★★★★★</div>
+      <p class="review-text">"Meilleur site pour les cartes cadeaux au Maroc. Je commande régulièrement pour Spotify et Xbox Game Pass, jamais déçu !"</p>
+      <div class="review-author">
+        <div class="author-avatar" style="background:rgba(124,58,255,0.15);color:var(--accent)">HA</div>
+        <div><div class="author-name">Hassan A.</div><div class="author-date">il y a 3 semaines · Fès</div></div>
+      </div>
+    </div>
+    <div class="review-card">
+      <div class="review-stars">★★★★★</div>
+      <p class="review-text">"Transaction sécurisée, code valide et livraison ultra-rapide. GiftZone est désormais mon site de référence pour les cartes cadeaux."</p>
+      <div class="review-author">
+        <div class="author-avatar" style="background:rgba(0,212,170,0.12);color:var(--accent3)">NB</div>
+        <div><div class="author-name">Nadia B.</div><div class="author-date">il y a 1 mois · Tanger</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section class="section" id="faq">
+  <div class="section-label">Questions fréquentes</div>
+  <h2 class="section-title" style="margin-bottom:2rem">FAQ</h2>
+  <div class="faq-list">
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">Comment vais-je recevoir ma carte cadeau ?</div>
+      <div class="faq-a">Après validation de votre paiement, votre code cadeau numérique est envoyé instantanément à l'adresse email que vous avez renseignée lors de votre commande. Le délai moyen est de moins de 5 minutes.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">Les codes sont-ils valides et officiels ?</div>
+      <div class="faq-a">Oui, tous nos codes sont 100% officiels et achetés directement auprès des éditeurs et distributeurs agréés. Nous garantissons la validité de chaque code livré.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">Quels moyens de paiement acceptez-vous ?</div>
+      <div class="faq-a">Nous acceptons les cartes bancaires (Visa, Mastercard), PayPal, et les virements bancaires. Toutes les transactions sont chiffrées SSL pour votre sécurité.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">Puis-je offrir une carte cadeau à quelqu'un d'autre ?</div>
+      <div class="faq-a">Absolument ! Vous pouvez renseigner l'email de la personne à qui vous souhaitez offrir la carte, ou recevoir le code vous-même et le transférer manuellement.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">Que faire si mon code ne fonctionne pas ?</div>
+      <div class="faq-a">Notre service client est disponible 24h/24 et 7j/7. Contactez-nous via le chat ou par email et nous résolvons votre problème sous 30 minutes, ou nous vous remboursons intégralement.</div>
+    </div>
+    <div class="faq-item">
+      <div class="faq-q" onclick="toggleFaq(this)">Les cartes cadeaux ont-elles une date d'expiration ?</div>
+      <div class="faq-a">La durée de validité varie selon la plateforme. La plupart des cartes (Amazon, Netflix, PlayStation) n'ont pas de date d'expiration. Les détails sont précisés sur chaque fiche produit.</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <a href="#" class="logo"><span class="logo-dot"></span>Gift<span style="color:var(--accent)">Zone</span></a>
+      <p>La plateforme de référence pour l'achat de cartes cadeaux numériques. Rapide, sécurisé, fiable.</p>
+      <div class="footer-social">
+        <button class="social-btn">f</button>
+        <button class="social-btn">in</button>
+        <button class="social-btn">tw</button>
+        <button class="social-btn">ig</button>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Catalogue</h4>
+      <ul>
+        <li><a href="#">Streaming</a></li>
+        <li><a href="#">Gaming</a></li>
+        <li><a href="#">Shopping</a></li>
+        <li><a href="#">Musique</a></li>
+        <li><a href="#">Mobile</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Support</h4>
+      <ul>
+        <li><a href="#">Centre d'aide</a></li>
+        <li><a href="#">Contact</a></li>
+        <li><a href="#">Remboursements</a></li>
+        <li><a href="#">Statut commande</a></li>
+        <li><a href="#">Chat en direct</a></li>
+      </ul>
+    </div>
+    <div class="footer-col">
+      <h4>Légal</h4>
+      <ul>
+        <li><a href="#">CGU</a></li>
+        <li><a href="#">Confidentialité</a></li>
+        <li><a href="#">Mentions légales</a></li>
+        <li><a href="#">Cookies</a></li>
+        <li><a href="#">Partenaires</a></li>
+      </ul>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>© 2025 GiftZone. Tous droits réservés.</span>
+    <div class="payment-icons">
+      <span class="pay-badge">VISA</span>
+      <span class="pay-badge">MC</span>
+      <span class="pay-badge">PayPal</span>
+      <span class="pay-badge">🔒 SSL</span>
+    </div>
+  </div>
+</footer>
+
+<!-- MODAL -->
+<div class="modal-backdrop" id="modal" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div class="modal-product-header">
+      <div class="modal-icon" id="modalIcon"></div>
+      <div>
+        <div class="modal-brand" id="modalBrand"></div>
+        <div class="modal-title" id="modalTitle"></div>
+      </div>
+    </div>
+    <div class="modal-section-label">Choisissez un montant (MAD)</div>
+    <div class="modal-amounts" id="modalAmounts"></div>
+    <div class="modal-section-label">Quantité</div>
+    <div class="modal-qty">
+      <button class="qty-btn" onclick="changeQty(-1)">−</button>
+      <div class="qty-num" id="qtyNum">1</div>
+      <button class="qty-btn" onclick="changeQty(1)">+</button>
+    </div>
+    <div class="modal-total">
+      <span class="modal-total-label">Total</span>
+      <span class="modal-total-price" id="modalTotal">0 MAD</span>
+    </div>
+    <button class="modal-cta" onclick="addToCartFromModal()">🛒 Ajouter au panier</button>
+    <div class="modal-note">✅ Livraison instantanée par email · 🔒 Paiement sécurisé</div>
+  </div>
+</div>
+
+<!-- CART DRAWER -->
+<div class="cart-drawer" id="cartDrawer">
+  <div class="cart-header">
+    <h3>Mon panier</h3>
+    <button class="cart-close" onclick="closeCart()">✕</button>
+  </div>
+  <div class="cart-items" id="cartItems">
+    <div class="cart-empty"><div class="cart-empty-icon">🛒</div><p>Votre panier est vide</p><p style="font-size:0.8rem;color:var(--muted)">Ajoutez des cartes cadeaux pour commencer</p></div>
+  </div>
+  <div class="cart-footer" id="cartFooter" style="display:none">
+    <div class="cart-subtotal"><span class="label">Sous-total</span><span class="val" id="cartSubtotal">0 MAD</span></div>
+    <div class="cart-subtotal"><span class="label" style="font-size:0.78rem">Livraison</span><span style="font-size:0.8rem;color:var(--accent3)">Gratuite ⚡</span></div>
+    <button class="cart-checkout">Passer la commande →</button>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"><span class="toast-icon">✅</span><span id="toastMsg"></span></div>
+
+<script>
+const products=[
+  {id:1,brand:'Amazon',name:'Carte Cadeau Amazon',emoji:'🛒',bg:'amazon-bg',desc:'Valable sur Amazon.fr pour tous achats',amounts:[50,100,200,300,500],badge:'hot',cat:'shopping'},
+  {id:2,brand:'Netflix',name:'Carte Cadeau Netflix',emoji:'🎬',bg:'netflix-bg',desc:'Abonnez-vous ou prolongez Netflix Premium',amounts:[50,100,150,200],badge:'pop',cat:'streaming'},
+  {id:3,brand:'PlayStation',name:'PlayStation Store',emoji:'🎮',bg:'psn-bg',desc:'Crédits PSN pour jeux, DLC et abonnements PS+',amounts:[50,100,200,300],badge:'hot',cat:'gaming'},
+  {id:4,brand:'Xbox',name:'Xbox Gift Card',emoji:'🟩',bg:'xbox-bg',desc:'Crédits Xbox pour jeux, Game Pass et contenu DLC',amounts:[50,100,200,500],badge:'new',cat:'gaming'},
+  {id:5,brand:'Steam',name:'Carte Steam',emoji:'🎲',bg:'steam-bg',desc:'Achetez des jeux sur la plus grande plateforme PC',amounts:[50,100,200,300],badge:'',cat:'gaming'},
+  {id:6,brand:'Google Play',name:'Google Play Gift Card',emoji:'🤖',bg:'google-bg',desc:'Apps, jeux, films et musique sur le Play Store',amounts:[50,100,150,200],badge:'new',cat:'mobile'},
+  {id:7,brand:'iTunes / App Store',name:'iTunes Gift Card',emoji:'🍎',bg:'itunes-bg',desc:'Apps, musique et films sur l\'écosystème Apple',amounts:[50,100,200,300],badge:'',cat:'mobile'},
+  {id:8,brand:'Spotify',name:'Carte Spotify Premium',emoji:'🎵',bg:'spotify-bg',desc:'1 à 3 mois de Spotify Premium sans pub',amounts:[50,100,150],badge:'pop',cat:'musique'},
+  {id:9,brand:'Roblox',name:'Robux — Roblox',emoji:'🎯',bg:'roblox-bg',desc:'Robux pour personnaliser ton avatar et jouer',amounts:[50,100,200],badge:'hot',cat:'gaming'},
+  {id:10,brand:'Nintendo',name:'Nintendo eShop',emoji:'🍄',bg:'nintendo-bg',desc:'Jeux Switch et contenu exclusif Nintendo',amounts:[50,100,200,300],badge:'',cat:'gaming'},
+  {id:11,brand:'Uber',name:'Uber / Uber Eats',emoji:'🚗',bg:'uber-bg',desc:'Crédit Uber pour trajets et livraisons de repas',amounts:[50,100,200],badge:'new',cat:'transport'},
+  {id:12,brand:'Zalando',name:'Carte Cadeau Zalando',emoji:'👗',bg:'zalando-bg',desc:'Mode, chaussures et accessoires sur Zalando',amounts:[100,200,300,500],badge:'',cat:'mode'},
+];
+
+let cart=[];
+let modalProduct=null;
+let modalAmount=null;
+let modalQty=1;
+let currentFilter='all';
+
+function renderProducts(){
+  const grid=document.getElementById('productsGrid');
+  const filtered=currentFilter==='all'?products:products.filter(p=>p.cat===currentFilter);
+  grid.innerHTML=filtered.map(p=>`
+    <div class="product-card" onclick="openModal(${p.id})">
+      <div class="card-img ${p.bg}">
+        <span style="font-size:3.5rem">${p.emoji}</span>
+        <div class="card-overlay"><button class="overlay-btn">Acheter</button></div>
+        ${p.badge?`<span class="card-badge badge-${p.badge==='hot'?'hot':p.badge==='new'?'new':'pop'}">${p.badge==='hot'?'🔥 Populaire':p.badge==='new'?'✨ Nouveau':'⭐ Top vente'}</span>`:''}
+      </div>
+      <div class="card-body">
+        <div class="card-brand">${p.brand}</div>
+        <div class="card-name">${p.name}</div>
+        <div class="card-desc">${p.desc}</div>
+        <div class="card-amounts">${p.amounts.slice(0,4).map(a=>`<span class="amount-tag">${a} MAD</span>`).join('')}</div>
+        <div class="card-footer">
+          <div class="card-prices">
+            <div class="price-label">À partir de</div>
+            <div class="price-range">${p.amounts[0]} MAD <span>· Livraison offerte</span></div>
+          </div>
+          <button class="add-btn" onclick="event.stopPropagation();openModal(${p.id})">+</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function setTab(btn,filter){
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  currentFilter=filter;
+  renderProducts();
+}
+function filterProducts(f){
+  currentFilter=f;
+  document.querySelectorAll('.tab').forEach(t=>{
+    t.classList.toggle('active',t.textContent.trim().includes('Tous')&&f==='all');
+  });
+  renderProducts();
+  document.getElementById('catalogue').scrollIntoView({behavior:'smooth'});
+  return false;
+}
+
+function openModal(id){
+  const p=products.find(x=>x.id===id);
+  modalProduct=p;
+  modalAmount=p.amounts[0];
+  modalQty=1;
+  document.getElementById('modalIcon').className='modal-icon '+p.bg;
+  document.getElementById('modalIcon').textContent=p.emoji;
+  document.getElementById('modalBrand').textContent=p.brand;
+  document.getElementById('modalTitle').textContent=p.name;
+  document.getElementById('modalAmounts').innerHTML=p.amounts.map((a,i)=>`
+    <button class="modal-amount-btn ${i===0?'selected':''}" onclick="selectAmount(this,${a})">${a} MAD</button>
+  `).join('');
+  updateModal();
+  document.getElementById('modal').classList.add('open');
+}
+function closeModal(){document.getElementById('modal').classList.remove('open')}
+function selectAmount(btn,amount){
+  document.querySelectorAll('.modal-amount-btn').forEach(b=>b.classList.remove('selected'));
+  btn.classList.add('selected');
+  modalAmount=amount;
+  updateModal();
+}
+function changeQty(d){
+  modalQty=Math.max(1,Math.min(10,modalQty+d));
+  document.getElementById('qtyNum').textContent=modalQty;
+  updateModal();
+}
+function updateModal(){
+  document.getElementById('modalTotal').textContent=(modalAmount*modalQty)+' MAD';
+}
+function addToCartFromModal(){
+  cart.push({product:modalProduct,amount:modalAmount,qty:modalQty});
+  updateCartUI();
+  closeModal();
+  showToast(`✅ ${modalProduct.name} (${modalAmount} MAD) ajouté au panier !`);
+}
+
+function updateCartUI(){
+  const total=cart.reduce((s,i)=>s+i.amount*i.qty,0);
+  const count=cart.reduce((s,i)=>s+i.qty,0);
+  document.getElementById('cartBadge').textContent=count;
+  const itemsEl=document.getElementById('cartItems');
+  const footer=document.getElementById('cartFooter');
+  if(cart.length===0){
+    itemsEl.innerHTML='<div class="cart-empty"><div class="cart-empty-icon">🛒</div><p>Votre panier est vide</p><p style="font-size:0.8rem;color:var(--muted)">Ajoutez des cartes cadeaux pour commencer</p></div>';
+    footer.style.display='none';
+  } else {
+    itemsEl.innerHTML=cart.map((item,i)=>`
+      <div class="cart-item">
+        <div class="ci-icon ${item.product.bg}">${item.product.emoji}</div>
+        <div class="ci-info">
+          <div class="ci-name">${item.product.name}</div>
+          <div class="ci-detail">${item.amount} MAD × ${item.qty}</div>
+        </div>
+        <span class="ci-price">${item.amount*item.qty} MAD</span>
+        <button class="ci-remove" onclick="removeFromCart(${i})">✕</button>
+      </div>
+    `).join('');
+    footer.style.display='block';
+    document.getElementById('cartSubtotal').textContent=total+' MAD';
+  }
+}
+function removeFromCart(i){
+  cart.splice(i,1);
+  updateCartUI();
+}
+function openCart(){
+  document.getElementById('cartDrawer').classList.add('open');
+  document.getElementById('overlayBg').classList.add('show');
+}
+function closeCart(){
+  document.getElementById('cartDrawer').classList.remove('open');
+  document.getElementById('overlayBg').classList.remove('show');
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  document.getElementById('toastMsg').textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+function toggleFaq(el){
+  const item=el.parentElement;
+  item.classList.toggle('open');
+}
+
+renderProducts();
+updateCartUI();
+</script>
+</body>
+</html>
